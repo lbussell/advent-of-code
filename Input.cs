@@ -13,17 +13,18 @@ public static class Input
 
     private static T Read<T>(int day, string[] args, Func<string, T> read)
     {
+        if (args.Any(a => a is "--help" or "-h" or "-?" or "/?"))
+            ShowHelpAndExitWithCode(0, day);
+
         var basePath = $"./input/day{day:00}";
         var fileExtension = ".txt";
 
-        var filePath = args switch
-        {
-            [] => basePath + fileExtension,
-            ["--test"] => basePath + "test" + fileExtension,
-            ["--test", var s] => basePath + $"test{int.Parse(s)}" + fileExtension,
-            ["--help"] or ["-h"] or ["-?"] or ["/?"] => ShowHelpAndExitWithCode(0, day),
-            _ => ShowHelpAndExitWithCode(1, day),
-        };
+        var testIndex = Array.IndexOf(args, "--test");
+        var filePath = testIndex >= 0
+            ? testIndex + 1 < args.Length && int.TryParse(args[testIndex + 1], out var testNumber)
+                ? basePath + $"test{testNumber}" + fileExtension
+                : basePath + "test" + fileExtension
+            : basePath + fileExtension;
 
         try
         {
@@ -39,7 +40,7 @@ public static class Input
         return default;
     }
 
-    private static string ShowHelpAndExitWithCode(int exitCode, int day)
+    private static void ShowHelpAndExitWithCode(int exitCode, int day)
     {
         Console.WriteLine($"""
             Usage:
@@ -49,6 +50,5 @@ public static class Input
             """);
 
         Environment.Exit(exitCode);
-        return "";
     }
 }
