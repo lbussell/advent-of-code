@@ -2,14 +2,32 @@ namespace AdventOfCode;
 
 public static class Input
 {
-    public static string[] GetLines(int day, string[] args)
+    public static string[] ReadAllLines(int day, string[] args) =>
+        Read(day, args, File.ReadAllLines);
+
+    public static string ReadAllText(int day, string[] args) =>
+        Read(day, args, File.ReadAllText);
+
+    public static byte[] ReadAllBytes(int day, string[] args) =>
+        Read(day, args, File.ReadAllBytes);
+
+    private static T Read<T>(int day, string[] args, Func<string, T> read)
     {
-        var filePath = GetInputFilePath(day, args);
+        var basePath = $"./input/day{day:00}";
+        var fileExtension = ".txt";
+
+        var filePath = args switch
+        {
+            [] => basePath + fileExtension,
+            ["--test"] => basePath + "test" + fileExtension,
+            ["--test", var s] => basePath + $"test{int.Parse(s)}" + fileExtension,
+            ["--help"] or ["-h"] or ["-?"] or ["/?"] => ShowHelpAndExitWithCode(0, day),
+            _ => ShowHelpAndExitWithCode(1, day),
+        };
 
         try
         {
-            var lines = File.ReadAllLines(filePath);
-            return lines;
+            return read(filePath);
         }
         catch (Exception e)
         {
@@ -18,22 +36,7 @@ public static class Input
             Environment.Exit(1);
         }
 
-        return [];
-    }
-
-    private static string GetInputFilePath(int day, string[] args)
-    {
-        var basePath = $"./input/day{day:00}";
-        var fileExtension = ".txt";
-
-        return args switch
-        {
-            [] => basePath + fileExtension,
-            ["--test"] => basePath + "test" + fileExtension,
-            ["--test", var s] => basePath + $"test{int.Parse(s)}" + fileExtension,
-            ["--help"] or ["-h"] or ["-?"] or ["/?"] => ShowHelpAndExitWithCode(0, day),
-            _ => ShowHelpAndExitWithCode(1, day),
-        };
+        return default;
     }
 
     private static string ShowHelpAndExitWithCode(int exitCode, int day)
